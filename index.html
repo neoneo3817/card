@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>냥냥 카드 실적 트래커</title>
+    <!-- PWA & Mobile App Metadata -->
+    <meta name="theme-color" content="#1c1036">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="냥냥 카드실적">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Jua & Noto Sans KR for cute mobile aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #FDFBF7;
+            color: #2D2A26;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        .font-cute {
+            font-family: 'Jua', sans-serif;
+        }
+        
+        /* Custom Scrollbar hide */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* =========================================
+           고양이 캐릭터 짧은 움짤(GIF 느낌) 부위별 애니메이션
+           ========================================= */
+        @keyframes softSquash {
+            0%, 100% { transform: translateY(0) scale(1, 1); }
+            45% { transform: translateY(-6px) scale(0.97, 1.03); }
+            75% { transform: translateY(2px) scale(1.02, 0.98); }
+        }
+        @keyframes catWiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-4deg); }
+            75% { transform: rotate(4deg); }
+        }
+        @keyframes eyeBlink {
+            0%, 44%, 50%, 94%, 100% { transform: scaleY(1); }
+            47%, 97% { transform: scaleY(0.1); }
+        }
+        @keyframes whiskerTwitchL {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-6deg); }
+        }
+        @keyframes whiskerTwitchR {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(6deg); }
+        }
+        @keyframes tailWag {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(14deg); }
+        }
+        @keyframes noodleSlurp {
+            0%, 100% { transform: translateY(0) scaleY(1); }
+            50% { transform: translateY(-6px) scaleY(0.85); }
+        }
+        @keyframes bobaBubble {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3.5px); }
+        }
+        @keyframes sproutSway {
+            0%, 100% { transform: rotate(-6deg); }
+            50% { transform: rotate(8deg); }
+        }
+        @keyframes boxPeek {
+            0%, 100% { transform: translateY(0); }
+            40% { transform: translateY(7px); }
+            75% { transform: translateY(-3px); }
+        }
+        @keyframes kneadLeft {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-4px) scale(1.08, 0.92); }
+        }
+        @keyframes kneadRight {
+            0%, 100% { transform: translateY(-4px) scale(1.08, 0.92); }
+            50% { transform: translateY(0) scale(1); }
+        }
+        @keyframes frogWaveL {
+            0%, 100% { transform: rotate(0deg) translateY(0); }
+            50% { transform: rotate(-12deg) translateY(-4px); }
+        }
+        @keyframes frogWaveR {
+            0%, 100% { transform: rotate(0deg) translateY(-4px); }
+            50% { transform: rotate(12deg) translateY(0); }
+        }
+        @keyframes floatHeart {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.85; }
+            50% { transform: translateY(-7px) scale(1.15); opacity: 1; }
+        }
+        @keyframes sparkleSpin {
+            0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.5; }
+            50% { transform: scale(1.2) rotate(25deg); opacity: 1; }
+        }
+        @keyframes typingPaw {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-4px) rotate(-6deg); }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .anim-body { animation: softSquash 1.5s infinite ease-in-out; transform-origin: 100px 160px; }
+        .anim-wiggle { animation: catWiggle 1.8s infinite ease-in-out; transform-origin: 100px 160px; }
+        .anim-eye { animation: eyeBlink 3.6s infinite ease-in-out; transform-box: fill-box; transform-origin: center; }
+        .anim-whisker-l { animation: whiskerTwitchL 1.2s infinite ease-in-out; transform-box: fill-box; transform-origin: right center; }
+        .anim-whisker-r { animation: whiskerTwitchR 1.2s infinite ease-in-out; transform-box: fill-box; transform-origin: left center; }
+        .anim-tail { animation: tailWag 1.1s infinite ease-in-out; transform-box: fill-box; transform-origin: left bottom; }
+        .anim-noodle { animation: noodleSlurp 0.65s infinite ease-in-out; transform-box: fill-box; transform-origin: top center; }
+        .anim-boba { animation: bobaBubble 1.1s infinite ease-in-out; }
+        .anim-sprout { animation: sproutSway 1.4s infinite ease-in-out; transform-box: fill-box; transform-origin: bottom center; }
+        .anim-peek { animation: boxPeek 2s infinite ease-in-out; }
+        .anim-paw-l { animation: kneadLeft 0.75s infinite ease-in-out; transform-box: fill-box; transform-origin: center; }
+        .anim-paw-r { animation: kneadRight 0.75s infinite ease-in-out; transform-box: fill-box; transform-origin: center; }
+        .anim-wave-l { animation: frogWaveL 0.8s infinite ease-in-out; transform-box: fill-box; transform-origin: bottom right; }
+        .anim-wave-r { animation: frogWaveR 0.8s infinite ease-in-out; transform-box: fill-box; transform-origin: bottom left; }
+        .anim-heart { animation: floatHeart 1.3s infinite ease-in-out; transform-box: fill-box; transform-origin: center; }
+        .anim-sparkle { animation: sparkleSpin 1.1s infinite ease-in-out; transform-box: fill-box; transform-origin: center; }
+        .anim-typing { animation: typingPaw 0.25s infinite alternate ease-in-out; transform-box: fill-box; transform-origin: right bottom; }
+        .anim-pop { animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        /* =========================================
+           은하수 성운 & 별빛 우주 배경 스타일
+           ========================================= */
+        .nebula-bg {
+            background-color: #261447;
+            background-image:
+                radial-gradient(circle at 28% 8%, rgba(255, 198, 242, 0.95) 0%, rgba(224, 114, 219, 0.65) 22%, transparent 52%),
+                radial-gradient(circle at 12% 88%, rgba(145, 242, 255, 0.92) 0%, rgba(102, 194, 245, 0.55) 28%, transparent 58%),
+                radial-gradient(circle at 18% 48%, rgba(235, 118, 212, 0.72) 0%, rgba(146, 75, 196, 0.42) 34%, transparent 62%),
+                radial-gradient(circle at 82% 28%, rgba(72, 48, 138, 0.85) 0%, rgba(35, 20, 74, 0.92) 55%),
+                radial-gradient(circle at 78% 82%, rgba(92, 52, 156, 0.85) 0%, rgba(38, 19, 77, 0.95) 60%),
+                linear-gradient(155deg, #d875d4 0%, #7d45b5 36%, #3a226d 70%, #4b7ec9 100%);
+        }
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.45; transform: scale(0.85); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+        .star-twinkle-1 { animation: starTwinkle 2.6s infinite ease-in-out; }
+        .star-twinkle-2 { animation: starTwinkle 3.4s infinite ease-in-out 0.8s; }
+        .star-twinkle-3 { animation: starTwinkle 4.1s infinite ease-in-out 1.5s; }
+
+        /* Confetti particle */
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: confettiFall 1s ease-out forwards;
+        }
+        @keyframes confettiFall {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center nebula-bg relative overflow-x-hidden">
+
+    <!-- 바깥 배경(메인 영역 외 여백) 전용 은하수 성운 및 반짝이는 별빛 레이어 -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+            <defs>
+                <filter id="nebulaCloudOuter" x="-20%" y="-20%" width="140%" height="140%">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="12" result="noise"/>
+                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="75" xChannelSelector="R" yChannelSelector="G"/>
+                    <feGaussianBlur stdDeviation="16"/>
+                </filter>
+                <filter id="nebulaWispOuter" x="-20%" y="-20%" width="140%" height="140%">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="7" result="noise2"/>
+                    <feDisplacementMap in="SourceGraphic" in2="noise2" scale="40" xChannelSelector="R" yChannelSelector="G"/>
+                    <feGaussianBlur stdDeviation="5"/>
+                </filter>
+            </defs>
+            <!-- 성운 구름 덩어리 -->
+            <g filter="url(#nebulaCloudOuter)" opacity="0.78">
+                <ellipse cx="260" cy="120" rx="260" ry="180" fill="#ffb8f0"/>
+                <ellipse cx="210" cy="430" rx="280" ry="190" fill="#e577db"/>
+                <ellipse cx="940" cy="340" rx="270" ry="210" fill="#9a67ea"/>
+                <ellipse cx="180" cy="780" rx="310" ry="210" fill="#89ebff"/>
+                <ellipse cx="980" cy="720" rx="280" ry="220" fill="#5c38a8"/>
+                <ellipse cx="600" cy="180" rx="320" ry="170" fill="#d875d4"/>
+            </g>
+            <!-- 성운 띠 하이라이트 -->
+            <g filter="url(#nebulaWispOuter)" opacity="0.58">
+                <path d="M-40,260 Q280,180 480,350 T1240,480" fill="none" stroke="#ffd1f7" stroke-width="34"/>
+                <path d="M20,620 Q360,510 680,640 T1240,700" fill="none" stroke="#f5a8ff" stroke-width="28"/>
+                <path d="M720,160 Q950,260 1180,200" fill="none" stroke="#c59bff" stroke-width="24"/>
+            </g>
+            <!-- 반짝이는 별빛 점들 -->
+            <g fill="#FFFFFF">
+                <circle cx="140" cy="180" r="4.5" class="star-twinkle-1"/>
+                <circle cx="280" cy="310" r="4.8" class="star-twinkle-2"/>
+                <circle cx="110" cy="460" r="3.6" class="star-twinkle-3"/>
+                <circle cx="330" cy="590" r="4.2" class="star-twinkle-1"/>
+                <circle cx="190" cy="740" r="4.6" class="star-twinkle-2"/>
+                <circle cx="920" cy="140" r="4.4" class="star-twinkle-3"/>
+                <circle cx="1060" cy="270" r="4.8" class="star-twinkle-1"/>
+                <circle cx="880" cy="430" r="3.8" class="star-twinkle-2"/>
+                <circle cx="1110" cy="560" r="4.5" class="star-twinkle-3"/>
+                <circle cx="950" cy="760" r="4.2" class="star-twinkle-1"/>
+                <circle cx="360" cy="110" r="3.2" class="star-twinkle-2"/>
+                <circle cx="840" cy="640" r="3.5" class="star-twinkle-3"/>
+                <!-- 작은 별가루 -->
+                <circle cx="80" cy="290" r="2.2" opacity="0.85"/>
+                <circle cx="340" cy="410" r="2.0" opacity="0.8"/>
+                <circle cx="240" cy="660" r="2.4" opacity="0.9"/>
+                <circle cx="860" cy="240" r="2.0" opacity="0.85"/>
+                <circle cx="1020" cy="480" r="2.2" opacity="0.85"/>
+                <circle cx="1140" cy="790" r="2.0" opacity="0.8"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- 모바일 앱 메인 컨테이너 (화면 전체 배경에 은하수 성운이 보이고, 하얀 카드 박스들이 그 위에 배치됨) -->
+    <div id="app" class="w-full max-w-md min-h-screen flex flex-col relative z-10 overflow-hidden">
+        
+        <!-- 1. 상단 헤더: 월별 네비게이션 (은하수 배경 위 반투명 다크 글래스 헤더) -->
+        <header class="px-5 pt-5 pb-3 bg-[#1c1036]/75 backdrop-blur-md sticky top-0 z-20 border-b border-white/15">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🐾</span>
+                    <h1 class="font-cute text-xl text-white tracking-wide drop-shadow-xs">냥냥 카드실적</h1>
+                </div>
+                
+                <!-- 월 선택기 -->
+                <div class="flex items-center bg-white/15 rounded-full px-2 py-1 border border-white/25">
+                    <button id="prev-month-btn" class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/20 active:scale-90 transition text-white" aria-label="이전 달">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+                    <span id="current-month-label" class="font-bold text-sm px-2.5 text-white select-none">2026년 12월</span>
+                    <button id="next-month-btn" class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/20 active:scale-90 transition text-white" aria-label="다음 달">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. 다중 카드 선택 탭 영역 -->
+            <div class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="card-tabs-container">
+                <!-- 카드 탭들이 동적으로 렌더링됩니다 -->
+            </div>
+        </header>
+
+        <!-- 메인 스크롤 영역 (은하수 배경 위에 흰색 카드 섹션들이 올라감) -->
+        <main class="flex-1 px-5 py-4 space-y-4 overflow-y-auto pb-28">
+            
+            <!-- 3. 중앙 고양이 캐릭터 & 진행도 카드 -->
+            <section class="bg-white/95 backdrop-blur-md rounded-3xl p-5 shadow-xl border border-white/60 relative overflow-hidden">
+                <!-- 상단 카드 정보 및 목표 설정 버튼 -->
+                <div class="flex items-start justify-between mb-1">
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span id="card-color-dot" class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
+                            <h2 id="active-card-name" class="font-bold text-base text-stone-800">신한 Mr.Life</h2>
+                        </div>
+                        <p id="remaining-line" class="text-xs text-stone-400 mt-0.5">목표 실적까지 <span id="remaining-amount" class="font-bold text-stone-600">300,000원</span> 남았어요!</p>
+                    </div>
+                    <button id="edit-goal-btn" class="text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700 px-3 py-1.5 rounded-full flex items-center gap-1 transition active:scale-95">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                        목표수정
+                    </button>
+                </div>
+
+                <!-- 중앙 고양이 움짤 스테이지 -->
+                <div class="my-2 flex flex-col items-center justify-center relative py-2" id="cat-stage-area">
+                    <!-- 말풍선 상태 메시지 -->
+                    <div id="cat-speech-bubble" class="bg-stone-800 text-white text-xs font-medium px-3.5 py-1.5 rounded-2xl mb-1 shadow-sm relative">
+                        <span id="cat-message">푹신한 방석에서 대기중이다냥!</span>
+                        <div class="w-2 h-2 bg-stone-800 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2"></div>
+                    </div>
+
+                    <!-- 고양이 SVG 컨테이너 (터치해도 귀여운 반응) -->
+                    <div id="cat-character-wrapper" class="w-44 h-44 flex items-center justify-center cursor-pointer select-none active:scale-95 transition-transform" title="고양이를 터치해보세요!">
+                        <!-- SVG가 여기에 렌더링됩니다 -->
+                    </div>
+
+                    <!-- 현재 단계 배지 & 고양이 이름 -->
+                    <div class="flex items-center gap-2 mt-1">
+                        <span id="stage-badge" class="font-cute text-sm px-3 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                            1단계 · 시작냥
+                        </span>
+                        <button id="shuffle-cat-btn" class="text-xs text-stone-400 hover:text-stone-600 underline decoration-dotted" title="다른 고양이 보기">
+                            다른냥이 구경
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 누적 금액 및 목표 금액 표시 -->
+                <div class="mt-3 pt-3 border-t border-stone-100">
+                    <div class="flex items-baseline justify-between mb-2">
+                        <div>
+                            <span class="text-xs text-stone-400 block">현재 누적 사용액</span>
+                            <span id="current-spent-display" class="text-2xl font-black text-stone-900 tracking-tight">0</span>
+                            <span class="text-sm font-bold text-stone-700">원</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-stone-400 block">목표 금액 (<span id="progress-percent">0</span>%)</span>
+                            <span id="target-goal-display" class="text-base font-bold text-stone-600">300,000원</span>
+                        </div>
+                    </div>
+
+                    <!-- 5단계 세그먼트 프로그레스 바 -->
+                    <div class="space-y-1.5">
+                        <div class="grid grid-cols-5 gap-1.5 h-3.5" id="five-stage-bar">
+                            <div class="stage-seg bg-stone-200 rounded-l-full overflow-hidden relative"><div class="fill h-full bg-amber-400 transition-all duration-500" style="width: 0%"></div></div>
+                            <div class="stage-seg bg-stone-200 overflow-hidden relative"><div class="fill h-full bg-amber-400 transition-all duration-500" style="width: 0%"></div></div>
+                            <div class="stage-seg bg-stone-200 overflow-hidden relative"><div class="fill h-full bg-orange-400 transition-all duration-500" style="width: 0%"></div></div>
+                            <div class="stage-seg bg-stone-200 overflow-hidden relative"><div class="fill h-full bg-rose-400 transition-all duration-500" style="width: 0%"></div></div>
+                            <div class="stage-seg bg-stone-200 rounded-r-full overflow-hidden relative"><div class="fill h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] font-bold text-stone-400 px-0.5">
+                            <span>1단계</span>
+                            <span>2단계</span>
+                            <span>3단계</span>
+                            <span>4단계</span>
+                            <span class="text-emerald-600">5단계 달성!</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. 금액 누적 입력 섹션 (플러스 / 마이너스 지원) -->
+            <section class="bg-white/95 backdrop-blur-md rounded-3xl p-5 shadow-xl border border-white/60">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-sm text-stone-800 flex items-center gap-1.5">
+                        <span>💳</span> 사용 금액 입력
+                    </h3>
+                    <span class="text-[11px] text-stone-400">실수했을 땐 <b class="text-rose-500">-</b> 버튼으로 차감!</span>
+                </div>
+
+                <!-- 부호 토글 + 금액 입력창 -->
+                <div class="flex items-center gap-2 mb-3">
+                    <button id="sign-toggle-btn" type="button" class="w-12 h-12 rounded-2xl font-black text-xl flex items-center justify-center transition active:scale-90 bg-emerald-500 text-white shadow-sm shrink-0" title="플러스/마이너스 전환">
+                        +
+                    </button>
+                    <div class="relative flex-1">
+                        <input type="text" id="amount-input" inputmode="numeric" placeholder="금액 입력 (예: 15,000)" 
+                            class="w-full h-12 pl-4 pr-9 rounded-2xl bg-stone-100 border-2 border-transparent focus:border-stone-800 focus:bg-white text-right font-bold text-lg text-stone-900 outline-none transition">
+                        <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-stone-400">원</span>
+                    </div>
+                </div>
+
+                <!-- 빠른 금액 추가/차감 칩 버튼 -->
+                <div class="grid grid-cols-4 gap-1.5 mb-3">
+                    <button type="button" class="quick-amt-btn py-2 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-xs font-bold text-stone-700 transition" data-val="1000">1천원</button>
+                    <button type="button" class="quick-amt-btn py-2 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-xs font-bold text-stone-700 transition" data-val="5000">5천원</button>
+                    <button type="button" class="quick-amt-btn py-2 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-xs font-bold text-stone-700 transition" data-val="10000">1만원</button>
+                    <button type="button" class="quick-amt-btn py-2 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-xs font-bold text-stone-700 transition" data-val="50000">5만원</button>
+                </div>
+
+                <!-- 합산 반영 버튼 -->
+                <button id="submit-amount-btn" type="button" class="w-full py-3.5 rounded-2xl bg-stone-900 hover:bg-stone-800 active:scale-[0.98] text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2">
+                    <span id="submit-btn-text">+ 금액 합산하기</span>
+                </button>
+            </section>
+
+            <!-- 5. 최근 입력 내역 (삭제 버튼 없이 히스토리 확인용) -->
+            <section class="bg-white/95 backdrop-blur-md rounded-3xl p-5 shadow-xl border border-white/60">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h3 class="font-bold text-sm text-stone-800">📝 이번 달 입력 기록</h3>
+                    <span id="history-count" class="text-xs text-stone-400">0건</span>
+                </div>
+                <div id="history-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    <p class="text-xs text-stone-400 text-center py-4">아직 입력된 금액이 없다냥 🐾</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- 토스트 알림 메시지 -->
+        <div id="toast-msg" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-stone-900/95 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50 whitespace-nowrap">
+            메시지
+        </div>
+
+        <!-- =========================================
+             모달 1: 새 카드 추가 모달
+             ========================================= -->
+        <div id="add-card-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 hidden items-center justify-center p-5">
+            <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl anim-pop">
+                <h3 class="font-cute text-xl text-stone-800 mb-1">새 신용카드 추가 💳</h3>
+                <p class="text-xs text-stone-400 mb-4">관리할 카드 이름과 월 목표 실적을 입력해주세요.</p>
+                
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-600 mb-1">카드 별명</label>
+                        <input type="text" id="new-card-name" placeholder="예: 현대카드 M, 삼성 taptap" maxlength="14"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 border border-stone-200 focus:border-stone-800 focus:bg-white text-sm font-bold outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-600 mb-1">월 목표 실적 (원)</label>
+                        <input type="text" id="new-card-goal" inputmode="numeric" placeholder="예: 300,000" value="300,000"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 border border-stone-200 focus:border-stone-800 focus:bg-white text-sm font-bold text-right outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-600 mb-1.5">카드 컬러 태그</label>
+                        <div class="flex gap-2.5" id="color-picker-group">
+                            <button type="button" class="color-choice w-7 h-7 rounded-full bg-amber-400 ring-2 ring-offset-2 ring-stone-800" data-color="bg-amber-400"></button>
+                            <button type="button" class="color-choice w-7 h-7 rounded-full bg-emerald-400" data-color="bg-emerald-400"></button>
+                            <button type="button" class="color-choice w-7 h-7 rounded-full bg-sky-400" data-color="bg-sky-400"></button>
+                            <button type="button" class="color-choice w-7 h-7 rounded-full bg-rose-400" data-color="bg-rose-400"></button>
+                            <button type="button" class="color-choice w-7 h-7 rounded-full bg-purple-400" data-color="bg-purple-400"></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 mt-6">
+                    <button type="button" id="close-add-card-modal" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-600 font-bold text-sm">취소</button>
+                    <button type="button" id="confirm-add-card" class="flex-1 py-2.5 rounded-xl bg-stone-900 text-white font-bold text-sm">추가하기</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================
+             모달 2: 목표 금액 수정 (및 카드 관리) 모달
+             ========================================= -->
+        <div id="edit-goal-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 hidden items-center justify-center p-5">
+            <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl anim-pop">
+                <h3 class="font-cute text-xl text-stone-800 mb-1">카드 목표 금액 설정 🎯</h3>
+                <p class="text-xs text-stone-400 mb-4">목표 금액을 변경하면 5단계 기준이 자동으로 재계산됩니다.</p>
+                
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-600 mb-1">카드 이름</label>
+                        <input type="text" id="edit-card-name-input" maxlength="14"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 border border-stone-200 focus:border-stone-800 focus:bg-white text-sm font-bold outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-600 mb-1">목표 금액 (원)</label>
+                        <input type="text" id="edit-goal-input" inputmode="numeric"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 border border-stone-200 focus:border-stone-800 focus:bg-white text-base font-bold text-right outline-none">
+                    </div>
+                    <div class="flex gap-1.5 pt-1">
+                        <button type="button" class="preset-goal-btn flex-1 py-1.5 rounded-lg bg-stone-100 text-xs font-bold text-stone-600 hover:bg-stone-200" data-goal="300000">30만원</button>
+                        <button type="button" class="preset-goal-btn flex-1 py-1.5 rounded-lg bg-stone-100 text-xs font-bold text-stone-600 hover:bg-stone-200" data-goal="500000">50만원</button>
+                        <button type="button" class="preset-goal-btn flex-1 py-1.5 rounded-lg bg-stone-100 text-xs font-bold text-stone-600 hover:bg-stone-200" data-goal="1000000">100만원</button>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 mt-6">
+                    <button type="button" id="close-edit-goal-modal" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-600 font-bold text-sm">취소</button>
+                    <button type="button" id="confirm-edit-goal" class="flex-1 py-2.5 rounded-xl bg-stone-900 text-white font-bold text-sm">저장하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =========================================================================
+         * 1. 첨부된 8종의 고양이 이미지를 부위별로 움직이는 GIF 느낌의 SVG로 구현
+         * =========================================================================
+         */
+        const CAT_CHARACTERS = [
+            {
+                id: 'cushion',
+                name: '방석 꾹꾹이냥',
+                quotes: ['파란 방석 위에서 꾹꾹이중이다냥~', '실적 채우면 츄르 사줄거냥?', '포근하게 기다리고 있다냥!'],
+                svg: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <!-- Floating Pink Heart -->
+                    <path d="M150 45 C150 38, 160 35, 163 43 C166 35, 176 38, 176 45 C176 54, 163 62, 163 62 C163 62, 150 54, 150 45 Z" fill="#F48FB1" class="anim-heart"/>
+                    <!-- Blue Cushion -->
+                    <ellipse cx="100" cy="142" rx="76" ry="26" fill="#A7C7E7" stroke="#1E1E1E" stroke-width="5.5" stroke-linecap="round"/>
+                    <path d="M42 138 Q100 152 158 138" fill="none" stroke="#89B0D8" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Cat Head -->
+                    <g class="anim-body">
+                        <path d="M52 128 C48 105, 53 82, 58 66 L76 80 Q100 74 124 80 L142 66 C147 82, 152 105, 148 128 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="5.5" stroke-linejoin="round"/>
+                        <!-- Forehead Stripes -->
+                        <line x1="90" y1="78" x2="90" y2="93" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="100" y1="77" x2="100" y2="93" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="110" y1="78" x2="110" y2="93" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <!-- Whiskers -->
+                        <g class="anim-whisker-l">
+                            <line x1="36" y1="108" x2="52" y2="111" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="34" y1="120" x2="51" y2="119" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                        <g class="anim-whisker-r">
+                            <line x1="148" y1="111" x2="164" y2="108" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="149" y1="119" x2="166" y2="120" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                        <!-- Eyes, Cheeks, Mouth -->
+                        <circle cx="78" cy="112" r="4.5" fill="#1E1E1E" class="anim-eye"/>
+                        <circle cx="122" cy="112" r="4.5" fill="#1E1E1E" class="anim-eye"/>
+                        <ellipse cx="68" cy="121" rx="7" ry="4" fill="#F8BBD0"/>
+                        <ellipse cx="132" cy="121" rx="7" ry="4" fill="#F8BBD0"/>
+                        <path d="M96 118 Q100 114 104 118" fill="none" stroke="#1E1E1E" stroke-width="4" stroke-linecap="round"/>
+                    </g>
+                    <!-- Kneading Paws -->
+                    <ellipse cx="72" cy="133" rx="10" ry="6" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="4.5" class="anim-paw-l"/>
+                    <ellipse cx="128" cy="133" rx="10" ry="6" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="4.5" class="anim-paw-r"/>
+                </svg>`
+            },
+            {
+                id: 'boba',
+                name: '버블티 쫍쫍냥',
+                quotes: ['달달한 흑당 버블티 충전중냥!', '타피오카 펄이 쫀득하다냥~', '카페 결제도 실적에 포함이다냥!'],
+                svg: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <!-- Floating Outlined Heart -->
+                    <path d="M154 42 C154 36, 163 34, 165 41 C167 34, 176 36, 176 42 C176 50, 165 57, 165 57 C165 57, 154 50, 154 42 Z" fill="#F48FB1" stroke="#1E1E1E" stroke-width="4" class="anim-heart"/>
+                    <g class="anim-body">
+                        <!-- Cat Body & Head -->
+                        <path d="M55 155 C50 140, 52 125, 58 118 C46 112, 46 95, 54 78 L62 54 L80 68 Q100 63 120 68 L138 54 L146 78 C154 95, 154 112, 142 118 C148 128, 148 148, 140 156 L122 156 L118 148 L82 148 L78 156 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="5.5" stroke-linejoin="round"/>
+                        <!-- Stripes -->
+                        <line x1="90" y1="67" x2="90" y2="83" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="100" y1="66" x2="100" y2="83" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="110" y1="67" x2="110" y2="83" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <!-- Whiskers -->
+                        <g class="anim-whisker-l">
+                            <line x1="34" y1="92" x2="48" y2="95" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="35" y1="104" x2="49" y2="103" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                        <g class="anim-whisker-r">
+                            <line x1="152" y1="95" x2="166" y2="92" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="151" y1="103" x2="165" y2="104" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                        <!-- Eyes & Cheeks -->
+                        <circle cx="79" cy="98" r="4.5" fill="#1E1E1E" class="anim-eye"/>
+                        <circle cx="121" cy="98" r="4.5" fill="#1E1E1E" class="anim-eye"/>
+                        <ellipse cx="66" cy="106" rx="7" ry="4" fill="#F48FB1"/>
+                        <ellipse cx="134" cy="106" rx="7" ry="4" fill="#F48FB1"/>
+                    </g>
+                    <!-- Boba Cup & Floating Pearls -->
+                    <g class="anim-paw-l">
+                        <polygon points="80,122 120,122 114,166 86,166" fill="#F3D5A5" stroke="#1E1E1E" stroke-width="5" stroke-linejoin="round"/>
+                        <ellipse cx="100" cy="122" rx="20" ry="5" fill="#FFF8E7" stroke="#1E1E1E" stroke-width="4.5"/>
+                        <rect x="96" y="96" width="8" height="32" rx="3" fill="#1E1E1E"/>
+                        <g class="anim-boba">
+                            <circle cx="92" cy="154" r="3.5" fill="#1E1E1E"/>
+                            <circle cx="101" cy="158" r="3.5" fill="#1E1E1E"/>
+                            <circle cx="109" cy="153" r="3.5" fill="#1E1E1E"/>
+                            <circle cx="96" cy="147" r="3.5" fill="#1E1E1E"/>
+                            <circle cx="106" cy="145" r="3.5" fill="#1E1E1E"/>
+                        </g>
+                        <circle cx="78" cy="136" r="7.5" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="4.5"/>
+                        <circle cx="122" cy="136" r="7.5" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="4.5"/>
+                    </g>
+                </svg>`
+            },
+            {
+                id: 'monster',
+                name: '에너지드링크 풀충전냥',
+                quotes: ['카페인 파워로 실적 돌파다냥!', '으라차차! 목표까지 달린다냥!', '편의점 1+1 야무지게 긁었냥?'],
+                svg: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <!-- Wagging Tail -->
+                    <path d="M142 142 Q162 135 154 122 Q146 115 140 128" fill="none" stroke="#1E1E1E" stroke-width="5" stroke-linecap="round" class="anim-tail"/>
+                    <g class="anim-wiggle">
+                        <!-- Body & Head -->
+                        <path d="M56 158 C50 142, 52 124, 58 116 C46 110, 46 92, 55 76 L63 56 L80 68 Q100 63 120 68 L137 56 L145 76 C154 92, 154 110, 142 116 C148 128, 148 148, 140 158 L120 158 L116 150 L84 150 L80 158 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="5.5" stroke-linejoin="round"/>
+                        <!-- Stripes -->
+                        <line x1="90" y1="67" x2="90" y2="82" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="100" y1="66" x2="100" y2="82" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="110" y1="67" x2="110" y2="82" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <!-- Whiskers -->
+                        <g class="anim-whisker-l">
+                            <line x1="34" y1="90" x2="48" y2="93" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="35" y1="102" x2="49" y2="101" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                        <g class="anim-whisker-r">
+                            <line x1="152" y1="93" x2="166" y2="90" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="151" y1="101" x2="165" y2="102" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                        <!-- Eyes, Cheeks, w mouth -->
+                        <circle cx="78" cy="96" r="4.5" fill="#1E1E1E" class="anim-eye"/>
+                        <circle cx="122" cy="96" r="4.5" fill="#1E1E1E" class="anim-eye"/>
+                        <ellipse cx="65" cy="104" rx="6.5" ry="3.8" fill="#F48FB1"/>
+                        <ellipse cx="135" cy="104" rx="6.5" ry="3.8" fill="#F48FB1"/>
+                        <path d="M92 98 Q96 103 100 98 Q104 103 108 98" fill="none" stroke="#1E1E1E" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Energy Drink Can -->
+                        <g class="anim-paw-r">
+                            <rect x="78" y="110" width="34" height="50" rx="6" fill="#212121" stroke="#1E1E1E" stroke-width="4.5"/>
+                            <ellipse cx="95" cy="110" rx="16" ry="3.5" fill="#9E9E9E" stroke="#1E1E1E" stroke-width="3"/>
+                            <path d="M88 122 L90 144 M95 120 L95 147 M102 122 L100 144" stroke="#76FF03" stroke-width="3.2" stroke-linecap="round"/>
+                            <path d="M72 132 Q82 132 82 138 Q82 144 72 144" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <path d="M118 132 Q108 132 108 138 Q108 144 118 144" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                    </g>
+                </svg>`
+            },
+            {
+                id: 'ramen',
+                name: '컵라면 후루룩냥',
+                quotes: ['후루룩 짭짭! 면발이 살아있다냥~', '야식 결제도 소중한 실적이라냥!', '국물까지 원샷하면 다음 단계냥!'],
+                svg: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <!-- Red Heart -->
+                    <path d="M154 48 C154 41, 164 38, 167 46 C170 38, 180 41, 180 48 C180 57, 167 65, 167 65 C167 65, 154 57, 154 48 Z" fill="#FF7043" class="anim-heart"/>
+                    <g class="anim-body">
+                        <!-- Cat Head & Body -->
+                        <path d="M56 122 C46 112, 48 90, 56 75 L64 52 L82 66 Q100 61 118 66 L136 52 L144 75 C152 90, 154 112, 140 120 C146 132, 144 152, 130 156 L115 156" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Stripes -->
+                        <line x1="90" y1="65" x2="90" y2="81" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="100" y1="64" x2="100" y2="81" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="110" y1="65" x2="110" y2="81" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <!-- Whiskers -->
+                        <g class="anim-whisker-l">
+                            <line x1="34" y1="88" x2="48" y2="91" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="34" y1="100" x2="48" y2="99" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                        <g class="anim-whisker-r">
+                            <line x1="152" y1="91" x2="166" y2="88" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="152" y1="99" x2="166" y2="100" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                        <!-- Eyes & Cheeks -->
+                        <circle cx="78" cy="95" r="4.5" fill="#1E1E1E" class="anim-eye"/>
+                        <circle cx="118" cy="95" r="4.5" fill="#1E1E1E" class="anim-eye"/>
+                        <ellipse cx="66" cy="103" rx="6.5" ry="3.8" fill="#F48FB1"/>
+                        <ellipse cx="130" cy="103" rx="6.5" ry="3.8" fill="#F48FB1"/>
+                    </g>
+                    <!-- Chopsticks & Slurping Noodles -->
+                    <g class="anim-noodle">
+                        <line x1="48" y1="122" x2="96" y2="108" stroke="#6D4C41" stroke-width="4.5" stroke-linecap="round"/>
+                        <line x1="50" y1="128" x2="96" y2="112" stroke="#6D4C41" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M86 125 Q88 110 92 100 Q96 110 94 125 M93 125 Q95 108 98 100 Q101 112 99 125" fill="none" stroke="#FFD54F" stroke-width="5.5" stroke-linecap="round"/>
+                        <circle cx="71" cy="121" r="6.5" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="4"/>
+                    </g>
+                    <!-- Cup Ramen -->
+                    <path d="M68 124 L118 124 L112 166 Q93 172 74 166 Z" fill="#FF7043" stroke="#1E1E1E" stroke-width="5" stroke-linejoin="round"/>
+                    <ellipse cx="93" cy="124" rx="25" ry="7" fill="#FFF3E0" stroke="#1E1E1E" stroke-width="4.5"/>
+                    <circle cx="93" cy="149" r="7" fill="#FFFFFF"/>
+                    <polygon points="87,145 88,139 92,143" fill="#FFFFFF"/>
+                    <polygon points="99,145 98,139 94,143" fill="#FFFFFF"/>
+                    <circle cx="117" cy="144" r="7.5" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="4.5"/>
+                </svg>`
+            },
+            {
+                id: 'sprout',
+                name: '새싹 반짝이냥',
+                quotes: ['머리 위에 희망의 새싹이 돋았냥!', '실적이 무럭무럭 자라고 있다냥~', '반짝반짝! 기분 좋은 소비다냥!'],
+                svg: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <!-- Sparkles -->
+                    <path d="M42 62 L45 70 L53 73 L45 76 L42 84 L39 76 L31 73 L39 70 Z" fill="#FFEE58" stroke="#FDD835" stroke-width="2" class="anim-sparkle"/>
+                    <path d="M162 56 L165 64 L173 67 L165 70 L162 78 L159 70 L151 67 L159 64 Z" fill="#FFEE58" stroke="#FDD835" stroke-width="2" class="anim-sparkle"/>
+                    <!-- Wagging Tail -->
+                    <path d="M142 146 Q162 138 154 125 Q146 118 140 130" fill="none" stroke="#1E1E1E" stroke-width="5" stroke-linecap="round" class="anim-tail"/>
+                    <g class="anim-body">
+                        <!-- Swaying Sprout on head -->
+                        <g class="anim-sprout">
+                            <line x1="100" y1="68" x2="100" y2="42" stroke="#1E1E1E" stroke-width="5" stroke-linecap="round"/>
+                            <path d="M100 44 C88 30, 76 36, 84 48 C90 54, 100 46, 100 44 Z" fill="#81C784" stroke="#1E1E1E" stroke-width="4.5" stroke-linejoin="round"/>
+                            <path d="M100 44 C112 30, 124 36, 116 48 C110 54, 100 46, 100 44 Z" fill="#81C784" stroke="#1E1E1E" stroke-width="4.5" stroke-linejoin="round"/>
+                        </g>
+                        <!-- Cat Loaf Silhouette (팔다리 없이 통통하고 둥근 식빵자세) -->
+                        <path d="M46 144 C38 124, 44 92, 56 74 L64 54 L82 67 Q100 62 118 67 L136 54 L144 74 C156 92, 162 124, 154 144 C146 158, 54 158, 46 144 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="5.5" stroke-linejoin="round"/>
+                        <!-- Stripes -->
+                        <line x1="90" y1="67" x2="90" y2="83" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="100" y1="66" x2="100" y2="83" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="110" y1="67" x2="110" y2="83" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <!-- Whiskers -->
+                        <g class="anim-whisker-l">
+                            <line x1="30" y1="98" x2="45" y2="101" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="29" y1="110" x2="44" y2="109" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                        <g class="anim-whisker-r">
+                            <line x1="155" y1="101" x2="170" y2="98" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="156" y1="109" x2="171" y2="110" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                        <!-- Eyes, Cheeks & w mouth -->
+                        <circle cx="78" cy="105" r="4.5" fill="#1E1E1E" class="anim-eye"/>
+                        <circle cx="122" cy="105" r="4.5" fill="#1E1E1E" class="anim-eye"/>
+                        <ellipse cx="64" cy="113" rx="7" ry="4" fill="#F8BBD0"/>
+                        <ellipse cx="136" cy="113" rx="7" ry="4" fill="#F8BBD0"/>
+                        <path d="M92 108 Q96 113 100 108 Q104 113 108 108" fill="none" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                    </g>
+                </svg>`
+            },
+            {
+                id: 'box',
+                name: '택배상자 빼꼼냥',
+                quotes: ['택배 박스는 고양이의 성지다냥!', '오늘도 알찬 쇼핑했냥? 빼꼼!', '상자 안에서 실적 달성 응원중냥!'],
+                svg: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <!-- Exclamation lines -->
+                    <g class="anim-sparkle">
+                        <line x1="146" y1="54" x2="152" y2="42" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        <line x1="154" y1="62" x2="164" y2="54" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        <line x1="158" y1="72" x2="168" y2="70" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                    </g>
+                    <!-- Cat Head peeking up & down -->
+                    <g class="anim-peek">
+                        <path d="M56 116 C52 94, 56 76, 62 60 L80 74 Q100 68 120 74 L138 60 C144 76, 148 94, 144 116 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="5.5" stroke-linejoin="round"/>
+                        <!-- Stripes -->
+                        <line x1="90" y1="73" x2="90" y2="88" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="100" y1="72" x2="100" y2="88" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="110" y1="73" x2="110" y2="88" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <!-- Whiskers -->
+                        <g class="anim-whisker-l">
+                            <line x1="38" y1="92" x2="52" y2="95" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="38" y1="103" x2="52" y2="102" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                        <g class="anim-whisker-r">
+                            <line x1="148" y1="95" x2="162" y2="92" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="148" y1="102" x2="162" y2="103" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                        <!-- Eyes & w mouth -->
+                        <circle cx="78" cy="100" r="4.5" fill="#1E1E1E" class="anim-eye"/>
+                        <circle cx="122" cy="100" r="4.5" fill="#1E1E1E" class="anim-eye"/>
+                        <path d="M92 102 Q96 107 100 102 Q104 107 108 102" fill="none" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                    </g>
+                    <!-- Stationary Cardboard Box -->
+                    <polygon points="48,110 134,110 134,168 48,168" fill="#D7B180" stroke="#1E1E1E" stroke-width="5" stroke-linejoin="round"/>
+                    <polygon points="134,110 156,100 156,156 134,168" fill="#C29B6B" stroke="#1E1E1E" stroke-width="5" stroke-linejoin="round"/>
+                    <polygon points="48,110 34,120 46,130 48,115" fill="#E3C296" stroke="#1E1E1E" stroke-width="4.5" stroke-linejoin="round"/>
+                    <polygon points="134,110 152,122 166,110 154,100" fill="#E3C296" stroke="#1E1E1E" stroke-width="4.5" stroke-linejoin="round"/>
+                    <!-- Cat Logo on Box -->
+                    <path d="M80 144 C78 136, 80 130, 82 126 L87 131 Q92 129 97 131 L102 126 C104 130, 106 136, 104 144 Q92 148 80 144 Z" fill="none" stroke="#6D4C41" stroke-width="3.5" stroke-linejoin="round"/>
+                    <circle cx="87" cy="138" r="1.8" fill="#6D4C41"/>
+                    <circle cx="97" cy="138" r="1.8" fill="#6D4C41"/>
+                </svg>`
+            },
+            {
+                id: 'laptop',
+                name: '가계부 정산냥',
+                quotes: ['타닥타닥! 카드 내역 꼼꼼히 계산중냥...', '목표 실적까지 얼마 안 남았다냥!', '내가 다 합산해주고 있으니 걱정말라냥!'],
+                svg: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <!-- Speech bubble ... -->
+                    <g class="anim-heart">
+                        <ellipse cx="154" cy="54" rx="24" ry="18" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="4.5"/>
+                        <polygon points="140,68 136,78 148,71" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="4" stroke-linejoin="round"/>
+                        <circle cx="145" cy="54" r="2.5" fill="#1E1E1E"/>
+                        <circle cx="154" cy="54" r="2.5" fill="#1E1E1E"/>
+                        <circle cx="163" cy="54" r="2.5" fill="#1E1E1E"/>
+                    </g>
+                    <!-- Cat Body & Head -->
+                    <g class="anim-body">
+                        <path d="M56 122 C48 110, 50 92, 58 78 L66 56 L84 70 Q102 65 120 70 L138 56 L146 78 C154 92, 154 112, 142 120 C148 132, 146 150, 134 156 L114 156" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="5.5" stroke-linejoin="round"/>
+                        <!-- Stripes -->
+                        <line x1="92" y1="69" x2="92" y2="85" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="102" y1="68" x2="102" y2="85" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="112" y1="69" x2="112" y2="85" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <!-- Whiskers -->
+                        <g class="anim-whisker-l">
+                            <line x1="36" y1="90" x2="50" y2="93" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="36" y1="101" x2="50" y2="100" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                        <g class="anim-whisker-r">
+                            <line x1="150" y1="93" x2="164" y2="90" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="150" y1="100" x2="164" y2="101" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                        <!-- Eyes -->
+                        <circle cx="80" cy="98" r="4.5" fill="#1E1E1E" class="anim-eye"/>
+                        <circle cx="122" cy="98" r="4.5" fill="#1E1E1E" class="anim-eye"/>
+                    </g>
+                    <!-- Laptop -->
+                    <polygon points="34,110 108,110 116,158 42,158" fill="#CFD8DC" stroke="#1E1E1E" stroke-width="5" stroke-linejoin="round"/>
+                    <line x1="116" y1="158" x2="142" y2="152" stroke="#1E1E1E" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M66 138 C64 132, 66 128, 68 125 L72 128 Q75 127 78 128 L82 125 C84 128, 86 132, 84 138 Q75 141 66 138 Z" fill="#FFFFFF" stroke="#90A4AE" stroke-width="2.5"/>
+                    <!-- Rapid Typing Paw -->
+                    <ellipse cx="120" cy="144" rx="8" ry="6" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="4.5" class="anim-typing"/>
+                </svg>`
+            },
+            {
+                id: 'frog',
+                name: '개구리모자 만세냥',
+                quotes: ['개굴개굴~ 단계 돌파 축하한다냥!', '개구리 모자 쓰고 기분 최고다냥!', '목표 달성까지 폴짝폴짝 뛰어보자냥!'],
+                svg: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <!-- Wagging Tail -->
+                    <path d="M142 152 Q166 142 158 126 Q150 118 140 136" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="5" stroke-linecap="round" class="anim-tail"/>
+                    <g class="anim-body">
+                        <!-- Frog Hood Outer -->
+                        <path d="M52 126 C40 106, 44 74, 62 56 C58 42, 72 30, 86 42 Q100 38 114 42 C128 30, 142 42, 138 56 C156 74, 160 106, 148 126 Z" fill="#9CCC65" stroke="#1E1E1E" stroke-width="5.5" stroke-linejoin="round"/>
+                        <!-- Frog Eyes on Hood -->
+                        <circle cx="74" cy="48" r="7.5" fill="#1E1E1E"/>
+                        <circle cx="126" cy="48" r="7.5" fill="#1E1E1E"/>
+                        <path d="M94 58 Q100 65 106 58" fill="none" stroke="#1E1E1E" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Cat Face & Body inside Hood -->
+                        <path d="M62 126 L62 162 L82 162 L86 155 L114 155 L118 162 L138 162 L138 126 C144 108, 140 84, 100 84 C60 84, 56 108, 62 126 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="5.5" stroke-linejoin="round"/>
+                        <!-- Stripes -->
+                        <line x1="90" y1="86" x2="90" y2="100" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="100" y1="85" x2="100" y2="100" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="110" y1="86" x2="110" y2="100" stroke="#BDBDBD" stroke-width="5" stroke-linecap="round"/>
+                        <!-- Whiskers -->
+                        <g class="anim-whisker-l">
+                            <line x1="36" y1="108" x2="52" y2="110" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="36" y1="118" x2="52" y2="117" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                        <g class="anim-whisker-r">
+                            <line x1="148" y1="110" x2="164" y2="108" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line x1="148" y1="117" x2="164" y2="118" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+                        <!-- Eyes, Cheeks, w mouth -->
+                        <circle cx="78" cy="112" r="4.5" fill="#1E1E1E" class="anim-eye"/>
+                        <circle cx="122" cy="112" r="4.5" fill="#1E1E1E" class="anim-eye"/>
+                        <ellipse cx="64" cy="118" rx="8" ry="5" fill="#F8BBD0"/>
+                        <ellipse cx="136" cy="118" rx="8" ry="5" fill="#F8BBD0"/>
+                        <path d="M92 114 Q96 119 100 114 Q104 119 108 114" fill="none" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round"/>
+                        <!-- Waving Paws & belly button -->
+                        <path d="M78 138 Q82 126 88 136" fill="none" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round" class="anim-wave-l"/>
+                        <path d="M112 136 Q118 126 122 138" fill="none" stroke="#1E1E1E" stroke-width="4.5" stroke-linecap="round" class="anim-wave-r"/>
+                        <path d="M97 144 L103 150 M103 144 L97 150" stroke="#BDBDBD" stroke-width="3.5" stroke-linecap="round"/>
+                    </g>
+                </svg>`
+            }
+        ];
+
+        // 5단계 정보 정의
+        const STAGES_INFO = [
+            { stage: 1, title: '1단계 · 시작냥', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300' },
+            { stage: 2, title: '2단계 · 워밍업냥', badgeClass: 'bg-yellow-100 text-yellow-800 border-yellow-300' },
+            { stage: 3, title: '3단계 · 절반돌파냥', badgeClass: 'bg-orange-100 text-orange-800 border-orange-300' },
+            { stage: 4, title: '4단계 · 스퍼트냥', badgeClass: 'bg-rose-100 text-rose-800 border-rose-300' },
+            { stage: 5, title: '5단계 · 목표달성냥!', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300' }
+        ];
+
+        /**
+         * =========================================================================
+         * 2. 앱 상태 관리 (월별 관리 + 다중 카드 지원)
+         * =========================================================================
+         */
+        const now = new Date();
+        const state = {
+            currentYear: now.getFullYear(),
+            currentMonth: now.getMonth() + 1, // 1 ~ 12
+            cards: [
+                { id: 'card-1', name: '메인 신용카드', color: 'bg-amber-400', defaultGoal: 300000 },
+                { id: 'card-2', name: '생활비 카드', color: 'bg-emerald-400', defaultGoal: 500000 }
+            ],
+            activeCardId: 'card-1',
+            // 월별 데이터 구조: records['2026-12']['card-1'] = { goal: 300000, spent: 0, logs: [], stage: 1, catIndex: 0 }
+            records: {},
+            inputSign: 1, // 1 (+) or -1 (-)
+            selectedNewCardColor: 'bg-amber-400'
+        };
+
+        // 월 키 생성 헬퍼 (예: "2026-12")
+        function getMonthKey(year = state.currentYear, month = state.currentMonth) {
+            return `${year}-${String(month).padStart(2, '0')}`;
+        }
+
+        // 특정 월 & 카드의 데이터 가져오기 (없으면 자동 초기화)
+        function getCardMonthData(cardId = state.activeCardId, monthKey = getMonthKey()) {
+            if (!state.records[monthKey]) {
+                state.records[monthKey] = {};
+            }
+            if (!state.records[monthKey][cardId]) {
+                const cardObj = state.cards.find(c => c.id === cardId) || state.cards[0];
+                state.records[monthKey][cardId] = {
+                    goal: cardObj ? cardObj.defaultGoal : 300000,
+                    spent: 0,
+                    logs: [],
+                    lastStage: 1,
+                    catIndex: Math.floor(Math.random() * CAT_CHARACTERS.length)
+                };
+            }
+            return state.records[monthKey][cardId];
+        }
+
+        // 현재 금액 및 목표 기반 1~5단계 계산
+        function calculateStage(spent, goal) {
+            if (goal <= 0) return 5;
+            const ratio = Math.max(0, spent) / goal;
+            if (ratio >= 0.8) return 5; // 80% ~ 100%+ (5단계 달성!)
+            if (ratio >= 0.6) return 4; // 60% ~ 79%
+            if (ratio >= 0.4) return 3; // 40% ~ 59%
+            if (ratio >= 0.2) return 2; // 20% ~ 39%
+            return 1;                   // 0% ~ 19%
+        }
+
+        // 현재 캐릭터가 아닌 다른 랜덤 캐릭터 인덱스 반환
+        function getRandomCatIndex(excludeIndex) {
+            if (CAT_CHARACTERS.length <= 1) return 0;
+            let nextIdx;
+            do {
+                nextIdx = Math.floor(Math.random() * CAT_CHARACTERS.length);
+            } while (nextIdx === excludeIndex);
+            return nextIdx;
+        }
+
+        // 숫자 콤마 포맷팅
+        function formatNumber(num) {
+            return Math.round(num).toLocaleString('ko-KR');
+        }
+
+        // 폭죽(컨페티) 시각 효과
+        function triggerCelebration() {
+            const stageArea = document.getElementById('cat-stage-area');
+            const colors = ['#FBBF24', '#F87171', '#34D399', '#60A5FA', '#F472B6'];
+            for (let i = 0; i < 24; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'confetti';
+                dot.style.backgroundColor = colors[i % colors.length];
+                dot.style.left = '50%';
+                dot.style.top = '45%';
+                const angle = (Math.PI * 2 * i) / 24;
+                const dist = 60 + Math.random() * 60;
+                dot.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                dot.style.setProperty('--ty', `${Math.sin(angle) * dist - 20}px`);
+                stageArea.appendChild(dot);
+                setTimeout(() => dot.remove(), 1000);
+            }
+        }
+
+        // 토스트 알림 표시
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-msg');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        /**
+         * =========================================================================
+         * 3. UI 렌더링 함수
+         * =========================================================================
+         */
+        function renderUI(animateCatPop = false) {
+            // 1. 월 표시 업데이트
+            document.getElementById('current-month-label').textContent = `${state.currentYear}년 ${state.currentMonth}월`;
+
+            // 2. 카드 탭 렌더링
+            const tabsContainer = document.getElementById('card-tabs-container');
+            tabsContainer.innerHTML = '';
+            state.cards.forEach(card => {
+                const isActive = card.id === state.activeCardId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = isActive
+                    ? 'px-3.5 py-1.5 rounded-full bg-white text-stone-900 text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-md transition'
+                    : 'px-3.5 py-1.5 rounded-full bg-white/15 text-white border border-white/25 hover:bg-white/25 text-xs font-medium flex items-center gap-1.5 shrink-0 transition';
+                btn.innerHTML = `<span class="w-2 h-2 rounded-full ${card.color}"></span><span>${card.name}</span>`;
+                btn.onclick = () => {
+                    state.activeCardId = card.id;
+                    renderUI(true);
+                };
+                tabsContainer.appendChild(btn);
+            });
+
+            // '+ 카드추가' 버튼 추가
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'px-3 py-1.5 rounded-full bg-amber-300/90 hover:bg-amber-300 text-stone-900 text-xs font-bold flex items-center gap-1 shrink-0 shadow-xs transition active:scale-95';
+            addBtn.innerHTML = `<span>+ 카드추가</span>`;
+            addBtn.onclick = openAddCardModal;
+            tabsContainer.appendChild(addBtn);
+
+            // 3. 현재 활성 카드 및 월별 데이터 조회
+            const activeCard = state.cards.find(c => c.id === state.activeCardId) || state.cards[0];
+            const data = getCardMonthData(activeCard.id);
+            const currentStage = calculateStage(data.spent, data.goal);
+            const stageMeta = STAGES_INFO[currentStage - 1];
+            const cat = CAT_CHARACTERS[data.catIndex] || CAT_CHARACTERS[0];
+
+            // 카드 이름 및 컬러 업데이트
+            document.getElementById('active-card-name').textContent = activeCard.name;
+            document.getElementById('card-color-dot').className = `w-3 h-3 rounded-full ${activeCard.color} inline-block`;
+
+            // 남은 금액 및 퍼센트
+            const remaining = Math.max(0, data.goal - data.spent);
+            const rawPercent = data.goal > 0 ? Math.floor((Math.max(0, data.spent) / data.goal) * 100) : 100;
+            
+            const remainingLine = document.getElementById('remaining-line');
+            if (data.spent >= data.goal) {
+                const over = data.spent - data.goal;
+                remainingLine.innerHTML = `<span class="font-bold text-emerald-600">🎉 이번 달 목표 실적을 모두 달성했어요!${over > 0 ? ` (+${formatNumber(over)}원 초과)` : ''}</span>`;
+            } else {
+                remainingLine.innerHTML = `목표 실적까지 <span id="remaining-amount" class="font-bold text-stone-700">${formatNumber(remaining)}원</span> 남았어요!`;
+            }
+
+            document.getElementById('current-spent-display').textContent = formatNumber(data.spent);
+            document.getElementById('target-goal-display').textContent = `${formatNumber(data.goal)}원`;
+            document.getElementById('progress-percent').textContent = rawPercent;
+
+            // 4. 중앙 고양이 캐릭터 & 말풍선 & 단계 배지 업데이트
+            const catWrapper = document.getElementById('cat-character-wrapper');
+            catWrapper.innerHTML = cat.svg;
+            if (animateCatPop) {
+                catWrapper.classList.remove('anim-pop');
+                void catWrapper.offsetWidth; // trigger reflow
+                catWrapper.classList.add('anim-pop');
+            }
+
+            const randomQuote = cat.quotes[Math.floor(Math.random() * cat.quotes.length)];
+            document.getElementById('cat-message').textContent = randomQuote;
+
+            const badge = document.getElementById('stage-badge');
+            badge.textContent = `${stageMeta.title} (${cat.name})`;
+            badge.className = `font-cute text-sm px-3.5 py-1 rounded-full border ${stageMeta.badgeClass}`;
+
+            // 5. 5단계 세그먼트 프로그레스 바 채우기
+            const segments = document.querySelectorAll('#five-stage-bar .stage-seg .fill');
+            const clampedRatio = Math.min(1, Math.max(0, data.goal > 0 ? data.spent / data.goal : 1));
+            const totalUnits = clampedRatio * 5; // 0 ~ 5
+            segments.forEach((fillEl, idx) => {
+                const segFill = Math.min(1, Math.max(0, totalUnits - idx)) * 100;
+                fillEl.style.width = `${segFill}%`;
+            });
+
+            // 6. 입력 내역 로그 렌더링 (삭제 버튼 없음)
+            const historyList = document.getElementById('history-list');
+            document.getElementById('history-count').textContent = `${data.logs.length}건`;
+            if (data.logs.length === 0) {
+                historyList.innerHTML = `<p class="text-xs text-stone-400 text-center py-4">아직 입력된 금액이 없다냥 🐾</p>`;
+            } else {
+                historyList.innerHTML = data.logs.slice().reverse().map(log => {
+                    const isMinus = log.amount < 0;
+                    return `
+                        <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-stone-50 border border-stone-100">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs px-2 py-0.5 rounded-md font-bold ${isMinus ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-700'}">
+                                    ${isMinus ? '차감' : '합산'}
+                                </span>
+                                <span class="text-xs text-stone-400">${log.time}</span>
+                            </div>
+                            <span class="font-bold text-sm ${isMinus ? 'text-rose-600' : 'text-stone-800'}">
+                                ${isMinus ? '' : '+'}${formatNumber(log.amount)}원
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        /**
+         * =========================================================================
+         * 4. 사용자 인터랙션 및 이벤트 핸들러
+         * =========================================================================
+         */
+        // 월 이동
+        document.getElementById('prev-month-btn').addEventListener('click', () => {
+            state.currentMonth--;
+            if (state.currentMonth < 1) {
+                state.currentMonth = 12;
+                state.currentYear--;
+            }
+            renderUI(true);
+        });
+
+        document.getElementById('next-month-btn').addEventListener('click', () => {
+            state.currentMonth++;
+            if (state.currentMonth > 12) {
+                state.currentMonth = 1;
+                state.currentYear++;
+            }
+            renderUI(true);
+        });
+
+        // 플러스/마이너스 부호 토글 버튼
+        const signToggleBtn = document.getElementById('sign-toggle-btn');
+        const submitBtnText = document.getElementById('submit-btn-text');
+
+        function updateSignUI() {
+            if (state.inputSign === 1) {
+                signToggleBtn.textContent = '+';
+                signToggleBtn.className = 'w-12 h-12 rounded-2xl font-black text-xl flex items-center justify-center transition active:scale-90 bg-emerald-500 text-white shadow-sm shrink-0';
+                submitBtnText.textContent = '+ 금액 합산하기';
+            } else {
+                signToggleBtn.textContent = '−';
+                signToggleBtn.className = 'w-12 h-12 rounded-2xl font-black text-xl flex items-center justify-center transition active:scale-90 bg-rose-500 text-white shadow-sm shrink-0';
+                submitBtnText.textContent = '− 금액 차감하기';
+            }
+        }
+
+        signToggleBtn.addEventListener('click', () => {
+            state.inputSign *= -1;
+            updateSignUI();
+        });
+
+        // 금액 입력창 숫자 콤마 자동 포맷 및 '-' 키 입력 감지
+        const amountInput = document.getElementById('amount-input');
+        amountInput.addEventListener('input', (e) => {
+            let raw = e.target.value;
+            // 사용자가 직접 '-'를 입력하면 자동으로 마이너스 모드로 전환
+            if (raw.includes('-')) {
+                state.inputSign = -1;
+                updateSignUI();
+            } else if (raw.includes('+')) {
+                state.inputSign = 1;
+                updateSignUI();
+            }
+            const digitsOnly = raw.replace(/[^0-9]/g, '');
+            if (!digitsOnly) {
+                e.target.value = '';
+                return;
+            }
+            e.target.value = Number(digitsOnly).toLocaleString('ko-KR');
+        });
+
+        // 빠른 금액 버튼 (+1천, +5천, +1만, +5만)
+        document.querySelectorAll('.quick-amt-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const addVal = Number(btn.dataset.val);
+                const currentVal = Number(amountInput.value.replace(/[^0-9]/g, '')) || 0;
+                amountInput.value = (currentVal + addVal).toLocaleString('ko-KR');
+            });
+        });
+
+        // 금액 합산(또는 마이너스 차감) 실행
+        function handleAmountSubmit() {
+            const digits = Number(amountInput.value.replace(/[^0-9]/g, ''));
+            if (!digits || digits <= 0) {
+                showToast('금액을 입력해주세요냥! 🐾');
+                amountInput.focus();
+                return;
+            }
+
+            const delta = digits * state.inputSign;
+            const data = getCardMonthData();
+            const prevStage = calculateStage(data.spent, data.goal);
+
+            // 누적 금액 업데이트 (0원 미만으로 내려가지 않도록 하거나 자유롭게 차감)
+            data.spent = Math.max(0, data.spent + delta);
+            
+            // 시간 포맷 기록
+            const nowTime = new Date();
+            const timeStr = `${String(nowTime.getHours()).padStart(2, '0')}:${String(nowTime.getMinutes()).padStart(2, '0')}`;
+            data.logs.push({ amount: delta, time: timeStr });
+
+            // 단계 변화 체크 -> 단계가 바뀌면 랜덤 고양이 움짤로 교체!
+            const newStage = calculateStage(data.spent, data.goal);
+            let stageChanged = false;
+
+            if (newStage !== prevStage) {
+                data.lastStage = newStage;
+                data.catIndex = getRandomCatIndex(data.catIndex);
+                stageChanged = true;
+                if (newStage > prevStage) {
+                    triggerCelebration();
+                    showToast(`🎉 ${newStage}단계 달성! 새로운 고양이가 찾아왔어요!`);
+                } else {
+                    showToast(`📉 ${newStage}단계로 변경되었어요!`);
+                }
+            } else {
+                showToast(delta > 0 ? `+${formatNumber(delta)}원 합산 완료! 🐾` : `${formatNumber(delta)}원 차감 완료!`);
+            }
+
+            // 입력창 초기화
+            amountInput.value = '';
+            renderUI(stageChanged);
+        }
+
+        document.getElementById('submit-amount-btn').addEventListener('click', handleAmountSubmit);
+        amountInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleAmountSubmit();
+        });
+
+        // 고양이 터치 또는 '다른냥이 구경' 클릭 시 랜덤 캐릭터 변경
+        function changeCatRandomly() {
+            const data = getCardMonthData();
+            data.catIndex = getRandomCatIndex(data.catIndex);
+            renderUI(true);
+        }
+        document.getElementById('cat-character-wrapper').addEventListener('click', changeCatRandomly);
+        document.getElementById('shuffle-cat-btn').addEventListener('click', changeCatRandomly);
+
+        /**
+         * =========================================================================
+         * 5. 모달 제어 (새 카드 추가 & 목표 금액 수정)
+         * =========================================================================
+         */
+        const addCardModal = document.getElementById('add-card-modal');
+        const newCardGoalInput = document.getElementById('new-card-goal');
+
+        function openAddCardModal() {
+            document.getElementById('new-card-name').value = '';
+            newCardGoalInput.value = '300,000';
+            addCardModal.classList.remove('hidden');
+            addCardModal.classList.add('flex');
+        }
+
+        document.getElementById('close-add-card-modal').addEventListener('click', () => {
+            addCardModal.classList.add('hidden');
+            addCardModal.classList.remove('flex');
+        });
+
+        newCardGoalInput.addEventListener('input', (e) => {
+            const digits = e.target.value.replace(/[^0-9]/g, '');
+            e.target.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
+        });
+
+        // 컬러 선택 버튼
+        document.querySelectorAll('.color-choice').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.color-choice').forEach(b => b.classList.remove('ring-2', 'ring-offset-2', 'ring-stone-800'));
+                btn.classList.add('ring-2', 'ring-offset-2', 'ring-stone-800');
+                state.selectedNewCardColor = btn.dataset.color;
+            });
+        });
+
+        document.getElementById('confirm-add-card').addEventListener('click', () => {
+            const nameVal = document.getElementById('new-card-name').value.trim() || `카드 ${state.cards.length + 1}`;
+            const goalVal = Number(newCardGoalInput.value.replace(/[^0-9]/g, '')) || 300000;
+            const newId = `card-${Date.now()}`;
+
+            state.cards.push({
+                id: newId,
+                name: nameVal,
+                color: state.selectedNewCardColor,
+                defaultGoal: goalVal
+            });
+            state.activeCardId = newId;
+            getCardMonthData(newId).goal = goalVal;
+
+            addCardModal.classList.add('hidden');
+            addCardModal.classList.remove('flex');
+            showToast(`'${nameVal}' 카드가 추가되었어요! 💳`);
+            renderUI(true);
+        });
+
+        // 목표 금액 수정 모달
+        const editGoalModal = document.getElementById('edit-goal-modal');
+        const editGoalInput = document.getElementById('edit-goal-input');
+        const editCardNameInput = document.getElementById('edit-card-name-input');
+
+        document.getElementById('edit-goal-btn').addEventListener('click', () => {
+            const activeCard = state.cards.find(c => c.id === state.activeCardId);
+            const data = getCardMonthData();
+            editCardNameInput.value = activeCard.name;
+            editGoalInput.value = formatNumber(data.goal);
+            editGoalModal.classList.remove('hidden');
+            editGoalModal.classList.add('flex');
+        });
+
+        document.getElementById('close-edit-goal-modal').addEventListener('click', () => {
+            editGoalModal.classList.add('hidden');
+            editGoalModal.classList.remove('flex');
+        });
+
+        editGoalInput.addEventListener('input', (e) => {
+            const digits = e.target.value.replace(/[^0-9]/g, '');
+            e.target.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
+        });
+
+        document.querySelectorAll('.preset-goal-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                editGoalInput.value = Number(btn.dataset.goal).toLocaleString('ko-KR');
+            });
+        });
+
+        document.getElementById('confirm-edit-goal').addEventListener('click', () => {
+            const activeCard = state.cards.find(c => c.id === state.activeCardId);
+            const data = getCardMonthData();
+            const prevStage = calculateStage(data.spent, data.goal);
+
+            const newName = editCardNameInput.value.trim();
+            if (newName) activeCard.name = newName;
+
+            const newGoal = Number(editGoalInput.value.replace(/[^0-9]/g, ''));
+            if (newGoal > 0) {
+                data.goal = newGoal;
+                activeCard.defaultGoal = newGoal;
+            }
+
+            const newStage = calculateStage(data.spent, data.goal);
+            if (newStage !== prevStage) {
+                data.catIndex = getRandomCatIndex(data.catIndex);
+            }
+
+            editGoalModal.classList.add('hidden');
+            editGoalModal.classList.remove('flex');
+            showToast('목표 금액이 수정되었어요! 🎯');
+            renderUI(newStage !== prevStage);
+        });
+
+        /**
+         * =========================================================================
+         * 6. 설치형 PWA 설정 (고양이 앱 아이콘 생성 + Manifest + Service Worker)
+         * =========================================================================
+         */
+        function generateCatPwaIconDataUrl(size = 512) {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return '';
+
+                const s = size / 200;
+                ctx.save();
+                ctx.scale(s, s);
+
+                // 은하수 그라데이션 배경
+                const bgGrad = ctx.createLinearGradient(0, 0, 200, 200);
+                bgGrad.addColorStop(0, '#d875d4');
+                bgGrad.addColorStop(0.5, '#6a38a8');
+                bgGrad.addColorStop(1, '#261447');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, 200, 200);
+
+                // 별빛 장식
+                ctx.fillStyle = '#FFFFFF';
+                [[34, 38, 3.5], [168, 42, 4], [162, 162, 3.5], [36, 158, 3]].forEach(([x, y, r]) => {
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // 고양이 얼굴 & 귀 실루엣
+                ctx.fillStyle = '#FFFFFF';
+                ctx.strokeStyle = '#1E1E1E';
+                ctx.lineWidth = 6;
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+
+                ctx.beginPath();
+                ctx.moveTo(50, 152);
+                ctx.bezierCurveTo(42, 128, 46, 94, 58, 76);
+                ctx.lineTo(66, 52);
+                ctx.lineTo(84, 68);
+                ctx.quadraticCurveTo(100, 63, 116, 68);
+                ctx.lineTo(134, 52);
+                ctx.lineTo(142, 76);
+                ctx.bezierCurveTo(154, 94, 158, 128, 150, 152);
+                ctx.quadraticCurveTo(100, 164, 50, 152);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // 이마 줄무늬
+                ctx.strokeStyle = '#BDBDBD';
+                ctx.lineWidth = 5;
+                [90, 100, 110].forEach(x => {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 69);
+                    ctx.lineTo(x, 85);
+                    ctx.stroke();
+                });
+
+                // 눈 & 분홍 볼터치 & 고양이 입
+                ctx.fillStyle = '#1E1E1E';
+                ctx.beginPath();
+                ctx.arc(78, 104, 5, 0, Math.PI * 2);
+                ctx.arc(122, 104, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#F8BBD0';
+                ctx.beginPath();
+                ctx.ellipse(64, 114, 8, 4.5, 0, 0, Math.PI * 2);
+                ctx.ellipse(136, 114, 8, 4.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#1E1E1E';
+                ctx.lineWidth = 4.5;
+                ctx.beginPath();
+                ctx.moveTo(92, 108);
+                ctx.quadraticCurveTo(96, 114, 100, 108);
+                ctx.quadraticCurveTo(104, 114, 108, 108);
+                ctx.stroke();
+
+                ctx.restore();
+                return canvas.toDataURL('image/png');
+            } catch (err) {
+                return '';
+            }
+        }
+
+        function setupPwa() {
+            // GitHub Pages HTTPS 환경에서 정식 ./sw.js 등록
+            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+                navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {
+                    // 미리보기 환경 등 상대 경로 SW 등록이 제한된 경우 무시
+                });
+            }
+        }
+
+        // 초기 렌더링 실행
+        window.addEventListener('DOMContentLoaded', () => {
+            setupPwa();
+            renderUI(true);
+        });
+    </script>
+</body>
+</html>
